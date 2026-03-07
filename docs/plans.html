@@ -37,6 +37,7 @@
         <div class="container">
             <div class="plans-header">
                 <h1>Weekly Meal Schedule</h1>
+                <button id="languageToggle" class="btn-secondary language-btn" style="background-color:white;color:black;border:2px solid black;">中文</button>
             </div>
 
             <!-- Date Selector -->
@@ -97,6 +98,7 @@
 
             let currentDate = '';
             let scheduleData = JSON.parse(localStorage.getItem('savvEatSchedule')) || {};
+            let currentLanguage = 'en'; // 'en' or 'zh'
 
             // Generate dates for the next 7 days
             const today = new Date();
@@ -154,6 +156,14 @@
             
             // Set initial href for the proceed button
             document.getElementById('btnProceed').href = `schedule.html?date=${currentDate}`;
+
+            // Language toggle
+            const languageToggle = document.getElementById('languageToggle');
+            languageToggle.addEventListener('click', function() {
+                currentLanguage = currentLanguage === 'en' ? 'zh' : 'en';
+                this.textContent = currentLanguage === 'en' ? '中文' : 'English';
+                renderMeals();
+            });
 
             // Fetch meals from JSON file
             let meals = {
@@ -240,11 +250,11 @@
 
                     const img = document.createElement('img');
                     img.src = option.image;
-                    img.alt = option.name;
+                    img.alt = currentLanguage === 'zh' ? (option.visual.altText_zh || option.visual.altText) : option.visual.altText;
 
                     const nameDiv = document.createElement('div');
                     nameDiv.className = 'meal-name';
-                    nameDiv.textContent = option.name;
+                    nameDiv.textContent = currentLanguage === 'zh' ? (option.name_zh || option.name) : option.name;
 
                     cardContent.appendChild(img);
                     cardContent.appendChild(nameDiv);

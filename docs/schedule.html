@@ -46,6 +46,10 @@
             <div class="weekly-meals-container" id="weeklyMealsContainer">
                 <!-- Meals for the week will be injected here by JS -->
             </div>
+
+            <div class="schedule-actions" style="display: flex; justify-content: center; gap: 1.5rem; margin-top: 2rem;">
+                <a href="cart.html" class="btn-primary">Go to Shopping List</a>
+            </div>
         </div>
     </section>
 
@@ -134,7 +138,7 @@
             fetch('meals.json')
                 .then(response => response.json())
                 .then(data => {
-                    meals = data.menu;
+                    meals = data;
                     renderWeeklyMeals();
                 })
                 .catch(error => {

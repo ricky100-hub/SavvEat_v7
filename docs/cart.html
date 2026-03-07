@@ -36,36 +36,18 @@
     <section class="shopping-cart">
         <div class="container">
             <div class="cart-header">
-                <h1>Shopping Cart</h1>
-                <p>Ingredients needed for 肉鬆蒜蓉茄子（4人份量）</p>
+                <h1>Shopping List</h1>
+                <p>Ingredients needed for your planned meals</p>
+                <button id="languageToggle" class="btn-secondary language-btn" style="background-color:white;color:black;border:2px solid black;">中文</button>
             </div>
 
             <div class="cart-content">
-                <div class="ingredients-list">
-                    <div class="ingredient-item">
-                        <div class="ingredient-info">
-                            <span class="ingredient-name">瘦豬肉碎 4両 (約150克)</span>
-                            <span class="ingredient-price">[最低價: $30 惠康]</span>
-                        </div>
-                    </div>
-
-                    <div class="ingredient-item">
-                        <div class="ingredient-info">
-                            <span class="ingredient-name">茄子 1條 (約240克)</span>
-                            <span class="ingredient-price">[最低價: $8 HKTVMALL]</span>
-                        </div>
-                    </div>
-
-                    <div class="cart-divider"></div>
-
-                    <div class="cart-total">
-                        <span class="total-label">總計:</span>
-                        <span class="total-price">$38</span>
-                    </div>
+                <div class="ingredients-list" id="ingredientsList">
+                    <!-- Ingredients will be loaded here -->
                 </div>
 
                 <div class="cart-actions">
-                    <a href="plans.html" class="btn-secondary">Back to Recipe</a>
+                    <a href="schedule.html" class="btn-secondary">Back to Schedule</a>
                     <button class="btn-primary" onclick="alert('Proceeding to checkout...')">Proceed to Checkout</button>
                 </div>
             </div>
@@ -73,5 +55,115 @@
     </section>
 
     <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ingredientsList = document.getElementById('ingredientsList');
+            const scheduleData = JSON.parse(localStorage.getItem('savvEatSchedule')) || {};
+            let meals = { breakfast: [], lunch: [], dinner: [] };
+            let currentLanguage = 'en'; // 'en' or 'zh'
+
+            // Define categories with keywords
+            const categories = {
+                'Beef': ['beef', '牛肉', 'steak', '牛扒'],
+                'Pork': ['pork', '豬肉', 'bacon', '瘦豬肉'],
+                'Fish': ['fish', '魚', 'salmon', 'tuna', '三文魚', '吞拿魚'],
+                'Chicken': ['chicken', '雞肉', 'chicken breast'],
+                'Seasoning': ['salt', 'oil', '醬油', 'soy sauce', 'sugar', 'pepper', '胡椒', '鹽', '糖', '油', '醋', 'vinegar'],
+                'Vegetables': ['onion', 'garlic', 'carrot', 'potato', '茄子', '青菜', '洋蔥', '蒜頭', '胡蘿蔔', '馬鈴薯', '蔬菜'],
+                'Others': []
+            };
+
+            function getCategory(item) {
+                for (const [cat, keywords] of Object.entries(categories)) {
+                    if (keywords.some(keyword => item.toLowerCase().includes(keyword.toLowerCase()))) {
+                        return cat;
+                    }
+                }
+                return 'Others';
+            }
+
+            function findMealById(id, mealsData) {
+                for (const category in mealsData) {
+                    const found = mealsData[category].find(m => m.id === id);
+                    if (found) return found;
+                }
+                return null;
+            }
+
+            function displayShoppingList() {
+                // Define category order
+                const categoryOrder = ['Beef', 'Pork', 'Fish', 'Chicken', 'Vegetables', 'Seasoning', 'Others'];
+
+                // Collect ingredients by category
+                const categorizedIngredients = {};
+                for (const date in scheduleData) {
+                    const dayMeals = scheduleData[date];
+                    ['breakfast', 'lunch', 'dinner'].forEach(mealType => {
+                        const mealId = dayMeals[mealType];
+                        if (mealId) {
+                            const meal = findMealById(mealId, meals);
+                            if (meal && meal.ingredients) {
+                                meal.ingredients.forEach(ing => {
+                                    const category = getCategory(ing.item);
+                                    if (!categorizedIngredients[category]) {
+                                        categorizedIngredients[category] = {};
+                                    }
+                                    const key = ing.item + '|' + (ing.item_zh || '');
+                                    if (!categorizedIngredients[category][key]) {
+                                        categorizedIngredients[category][key] = { item: ing.item, item_zh: ing.item_zh, quantity: ing.quantity };
+                                    }
+                                });
+                            }
+                        }
+                    });
+                }
+
+                // Display
+                let html = '';
+                if (Object.keys(categorizedIngredients).length === 0) {
+                    html = '<p>No meals planned yet. Go back to the schedule and plan some meals!</p>';
+                } else {
+                    for (const category of categoryOrder) {
+                        if (categorizedIngredients[category]) {
+                            html += `<div style="margin-bottom: 2rem; padding: 1rem; background: #f9f9f9; border-radius: 10px; border: 1px solid #ddd;">
+                                <h3 style="margin-bottom: 1rem; color: #333; font-size: 1.2rem; border-bottom: 2px solid #4CAF50; padding-bottom: 0.5rem;">${category}</h3>`;
+                            for (const key in categorizedIngredients[category]) {
+                                const ing = categorizedIngredients[category][key];
+                                const displayItem = currentLanguage === 'zh' ? (ing.item_zh || ing.item) : ing.item;
+                                html += `
+                                    <div class="ingredient-item" style="padding: 0.5rem 0; border-bottom: 1px solid #eee;">
+                                        <div class="ingredient-info">
+                                            <span class="ingredient-name" style="font-weight: 500;">${ing.quantity} ${displayItem}</span>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                            html += `</div>`;
+                        }
+                    }
+                }
+                ingredientsList.innerHTML = html;
+            }
+
+            // Fetch meals and display
+            fetch('meals.json')
+                .then(response => response.json())
+                .then(data => {
+                    meals = data;
+                    displayShoppingList();
+                })
+                .catch(error => {
+                    console.error('Error loading meals:', error);
+                    ingredientsList.innerHTML = '<p>Error loading meal data.</p>';
+                });
+
+            // Language toggle
+            document.getElementById('languageToggle').addEventListener('click', function() {
+                currentLanguage = currentLanguage === 'en' ? 'zh' : 'en';
+                this.textContent = currentLanguage === 'en' ? '中文' : 'English';
+                displayShoppingList();
+            });
+        });
+    </script>
 </body>
 </html>

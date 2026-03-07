@@ -26,7 +26,10 @@
     </header>
 
     <div class="container" style="margin-top: 2rem;">
-        <h1 id="mealName">Loading...</h1>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <h1 id="mealName">Loading...</h1>
+            <button id="languageToggle" class="btn-secondary language-btn" style="background-color:white;color:black;border:2px solid black;">中文</button>
+        </div>
         <div id="mealDetails"></div>
         <a href="schedule.html" class="btn-secondary">Back to Schedule</a>
     </div>
@@ -38,6 +41,40 @@
             const mealId = params.get('id');
             const mealNameEl = document.getElementById('mealName');
             const mealDetailsEl = document.getElementById('mealDetails');
+            const languageToggle = document.getElementById('languageToggle');
+
+            let currentLanguage = 'en'; // or 'zh'
+            let currentMeal = null;
+
+            function renderDetails() {
+                if (!currentMeal) return;
+                const m = currentMeal;
+                mealNameEl.textContent = currentLanguage === 'zh' ? (m.dishName_zh || m.dishName) : m.dishName;
+                const cuisine = currentLanguage === 'zh' ? (m.cuisine_zh || m.cuisine) : m.cuisine;
+                const description = currentLanguage === 'zh' ? (m.description_zh || m.description) : m.description;
+                const ingredientsHtml = (currentLanguage === 'zh' ? (m.ingredients.map(i => `<li>${i.quantity} ${i.item_zh || i.item}</li>`)) : (m.ingredients.map(i => `<li>${i.quantity} ${i.item}</li>`))).join('');
+                const stepsHtml = (currentLanguage === 'zh' ? (m.steps_zh || m.steps).map(s => `<li>${s}</li>`).join('') : m.steps.map(s => `<li>${s}</li>`).join(''));
+
+                mealDetailsEl.innerHTML = `
+                    <img src="${m.image}" alt="${m.name}" style="width: 100%; max-width: 400px; height: auto; border-radius: 8px; margin-bottom: 2rem; display: block; margin-left: auto; margin-right: auto;">
+                    <p><strong>Cuisine:</strong> ${cuisine}</p>
+                    <p>${description}</p>
+                    <h3>Ingredients</h3>
+                    <ul>
+                        ${ingredientsHtml}
+                    </ul>
+                    <h3>Steps</h3>
+                    <ol>
+                        ${stepsHtml}
+                    </ol>
+                `;
+            }
+
+            languageToggle.addEventListener('click', () => {
+                currentLanguage = currentLanguage === 'en' ? 'zh' : 'en';
+                languageToggle.textContent = currentLanguage === 'en' ? '中文' : 'English';
+                renderDetails();
+            });
 
             if (!mealId) {
                 mealNameEl.textContent = "Meal not found";
@@ -49,8 +86,8 @@
                 .then(data => {
                     let meal = null;
                     // Search in all categories
-                    for (const cat in data.menu) {
-                        const found = data.menu[cat].find(m => m.id === mealId);
+                    for (const cat in data) {
+                        const found = data[cat].find(m => m.id === mealId);
                         if (found) {
                             meal = found;
                             break;
@@ -58,20 +95,8 @@
                     }
 
                     if (meal) {
-                        mealNameEl.textContent = meal.dishName;
-                        // Basic rendering
-                        mealDetailsEl.innerHTML = `
-                            <p><strong>Cuisine:</strong> ${meal.cuisine}</p>
-                            <p>${meal.description}</p>
-                            <h3>Ingredients</h3>
-                            <ul>
-                                ${meal.ingredients.map(i => `<li>${i.quantity} ${i.item}</li>`).join('')}
-                            </ul>
-                            <h3>Steps</h3>
-                            <ol>
-                                ${meal.steps.map(s => `<li>${s}</li>`).join('')}
-                            </ol>
-                        `;
+                        currentMeal = meal;
+                        renderDetails();
                     } else {
                         mealNameEl.textContent = "Meal details not found.";
                     }
