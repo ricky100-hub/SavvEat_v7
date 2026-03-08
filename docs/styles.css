@@ -1784,8 +1784,6 @@ footer {
 
 /* Weekly Meals Container */
 .weekly-meals-container {
-    max-height: 500px; /* Fixed height for vertical scrolling */
-    overflow-y: auto;
     padding: 1rem;
     border: 1px solid #ddd;
     border-radius: 8px;
