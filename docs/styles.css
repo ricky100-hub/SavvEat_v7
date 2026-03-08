@@ -1452,9 +1452,9 @@ footer {
 }
 
 .role-radio:checked + .card-content {
-    background-color: #4CAF50;
+    background-color: #f04423;
     color: white;
-    border-color: #4CAF50;
+    border-color: #f04423;
     transform: scale(1.02);
 }
 
@@ -1492,6 +1492,11 @@ footer {
     display: block;
 }
 
+.helper-icon-svg {
+    width: 42px;
+    height: 42px;
+}
+
 .helper-card .icon-circle {
     color: #c07c50; /* Apron color */
 }
@@ -1521,8 +1526,8 @@ footer {
 }
 
 .next-step-btn {
-    background-color: #4CAF50;
-    border-color: #4CAF50;
+    background-color: #f04423;
+    border-color: #f04423;
     width: 80%;
     font-size: 1.1rem;
     padding: 12px;
@@ -1536,8 +1541,8 @@ footer {
 }
 
 .next-step-btn:hover {
-    background-color: #4CAF50;
-    border-color: #4CAF50;
+    background-color: #f04423;
+    border-color: #f04423;
 }
 
 .sign-in-link {
